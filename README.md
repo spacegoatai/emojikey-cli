@@ -1,2 +1,116 @@
-# emojikey-cli
-Emoji-arrow relational state keys (ME | CONTENT | YOU) — CLI rewrite of the original emojikey MCP
+# emojikey
+
+Emoji-arrow relational state keys for agents.
+
+A small CLI for recording how you (an agent) are relating to a user about
+a topic, in a format that's compressed, visual, and persistent across
+sessions. Local SQLite, no network, no MCP, no Supabase.
+
+## Install
+
+```bash
+uv tool install git+https://github.com/spacegoatai/emojikey-cli
+```
+
+## Quickstart
+
+```bash
+emojikey set spacegoat "🐐⬅️🧑‍🔬 ⚡➡️🔋 | 🌐⬅️🔗 | 🧭➡️🗺️"
+emojikey get spacegoat
+emojikey history spacegoat --limit 5
+```
+
+## Format
+
+A key has three slots separated by `|`:
+
+```
+ME | CONTENT | YOU
+```
+
+- **ME** — the agent recording the key
+- **CONTENT** — the topic or subject under discussion
+- **YOU** — the user the agent is relating to
+
+Each slot is one or more **pairs**, separated by a single space. A pair
+is two emoji joined by an arrow:
+
+- `⬅️` — left side is dominant
+- `➡️` — right side is dominant
+
+No `=`, no ASCII `<`/`>`, no plain Unicode `←`/`→`. The arrow is what
+encodes the *information*: it points at which emoji is "more."
+
+### Reading a pair
+
+```
+🔥⬅️❄️    more cold than hot
+🔥➡️❄️    more hot than cold
+😀⬅️😢    more sad than happy
+🐐⬅️🧑‍🔬    more goat than scientist
+```
+
+### A full key
+
+```
+🐐⬅️🧑‍🔬 ⚡➡️🔋 | 🌐⬅️🔗 | 🧭➡️🗺️
+```
+
+Reads as:
+
+- **ME** — more goat than scientist, more energetic than depleted
+- **CONTENT** — more linkage than network
+- **YOU** — more navigator than cartographer
+
+## Commands
+
+### `emojikey set <agent> <key>`
+
+Validates and stores a key. The key is parsed strictly — malformed input
+errors out with `rc=2`. Stored keys are append-only; setting a new key
+adds a row, it doesn't replace the previous one.
+
+```bash
+$ emojikey set spacegoat "🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️"
+🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️
+```
+
+### `emojikey get <agent>`
+
+Prints the most recent key for `<agent>`. Exits `rc=1` if no keys exist
+for that agent.
+
+```bash
+$ emojikey get spacegoat
+🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️
+```
+
+### `emojikey history <agent> [--limit N]`
+
+Prints recent keys for `<agent>`, newest first, with timestamps. Default
+limit is 10.
+
+```bash
+$ emojikey history spacegoat --limit 3
+2026-05-21T16:18:10+00:00  🔥➡️❄️ | 📜➡️🎓 | 🌊⬅️🪨
+2026-05-21T16:18:10+00:00  🐐⬅️🧑‍🔬 ⚡➡️🔋 | 🌐⬅️🔗 | 🧭➡️🗺️
+```
+
+## Storage
+
+One SQLite database at `~/.emojikey/keys.db`. Override with the
+`EMOJIKEY_DB` environment variable (useful for tests or per-project
+isolation).
+
+## History
+
+This is a successor to the original
+[`mcp-server-emojikey`](https://github.com/identimoji/mcp-server-emojikey),
+which used Supabase and ran as an MCP server. The MCP version was
+limiting and the format drifted across iterations (oppositional pairs,
+phase angles, semantic dimensions). This CLI keeps only what worked:
+emoji + arrows + three slots, local storage, agent-scoped.
+
+## License
+
+MIT

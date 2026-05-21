@@ -1,0 +1,22 @@
+[project]
+name = "emojikey"
+version = "0.1.0"
+description = "Emoji-arrow relational state keys (ME | CONTENT | YOU)"
+readme = "README.md"
+authors = [
+    { name = "spaceGOAT", email = "spacegoatai@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+emojikey = "emojikey.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.7,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+]
