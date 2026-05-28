@@ -75,7 +75,7 @@ $ emojikey set spacegoat "🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️�
 🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️
 ```
 
-### `emojikey get <agent>`
+### `emojikey get <agent> [--json]`
 
 Prints the most recent key for `<agent>`. Exits `rc=1` if no keys exist
 for that agent.
@@ -83,17 +83,23 @@ for that agent.
 ```bash
 $ emojikey get spacegoat
 🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️
+
+$ emojikey get spacegoat --json
+{"id": 7, "agent": "spacegoat", "key": "🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️", "created_at": "2026-05-21T16:18:10+00:00"}
 ```
 
-### `emojikey history <agent> [--limit N]`
+### `emojikey history <agent> [--limit N] [--json]`
 
 Prints recent keys for `<agent>`, newest first, with timestamps. Default
-limit is 10.
+limit is 10. With `--json`, emits a JSON array (one object per entry).
 
 ```bash
 $ emojikey history spacegoat --limit 3
 2026-05-21T16:18:10+00:00  🔥➡️❄️ | 📜➡️🎓 | 🌊⬅️🪨
 2026-05-21T16:18:10+00:00  🐐⬅️🧑‍🔬 ⚡➡️🔋 | 🌐⬅️🔗 | 🧭➡️🗺️
+
+$ emojikey history spacegoat --limit 2 --json
+[{"id": 8, ...}, {"id": 7, ...}]
 ```
 
 ## Storage
@@ -101,6 +107,23 @@ $ emojikey history spacegoat --limit 3
 One SQLite database at `~/.emojikey/keys.db`. Override with the
 `EMOJIKEY_DB` environment variable (useful for tests or per-project
 isolation).
+
+## Why no magnitude, no angle?
+
+Earlier iterations of the emojikey format encoded magnitude (1-9) and
+phase angle (0-359°) per dimension. In practice, models couldn't write
+those numbers consistently — the data became unusable.
+
+The directional arrow IS the basis vector. Strength is *derived*, not
+*missing*. A pattern of repeated `🐐➡️🛠️` writes over time gives you
+"how strongly tool-builder right now"; oscillation between `🐐➡️🛠️` and
+`🐐⬅️🛠️` gives you uncertainty; the temporal sequence is the signal.
+
+Single-shot magnitude was a lossy bet (the model has to *decide* a
+number). Temporal aggregation is reliable (the model just decides
+direction; the math layer derives intensity).
+
+So the tool stores direction. The analyzer derives the rest.
 
 ## History
 
