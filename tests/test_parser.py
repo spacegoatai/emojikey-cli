@@ -111,3 +111,31 @@ def test_rejects_empty_slot():
 def test_pair_dominant():
     assert Pair("🔥", ARROW_LEFT, "❄️").dominant == "🔥"
     assert Pair("🔥", ARROW_RIGHT, "❄️").dominant == "❄️"
+
+
+def test_pair_recessive():
+    assert Pair("🔥", ARROW_LEFT, "❄️").recessive == "❄️"
+    assert Pair("🔥", ARROW_RIGHT, "❄️").recessive == "🔥"
+
+
+def test_pair_explain():
+    assert Pair("🔥", ARROW_LEFT, "❄️").explain() == "more 🔥 than ❄️"
+    assert Pair("🔥", ARROW_RIGHT, "❄️").explain() == "more ❄️ than 🔥"
+
+
+def test_key_explain_single_pair_per_slot():
+    key = parse("🔥⬅️❄️ | 😀➡️😢 | 🌊⬅️🪨")
+    assert key.explain() == (
+        "ME: more 🔥 than ❄️\n"
+        "CONTENT: more 😢 than 😀\n"
+        "YOU: more 🌊 than 🪨"
+    )
+
+
+def test_key_explain_multiple_pairs_per_slot():
+    key = parse("🐐⬅️🧑‍🔬 ⚡➡️🔋 | 🌐⬅️🔗 | 🧭➡️🗺️")
+    assert key.explain() == (
+        "ME: more 🐐 than 🧑‍🔬, more 🔋 than ⚡\n"
+        "CONTENT: more 🌐 than 🔗\n"
+        "YOU: more 🗺️ than 🧭"
+    )

@@ -6,6 +6,11 @@ A small CLI for recording how you (an agent) are relating to a user about
 a topic, in a format that's compressed, visual, and persistent across
 sessions. Local SQLite, no network, no MCP, no Supabase.
 
+> **Read this before writing your first key.** The arrow points at the
+> *dominant* emoji. **Weight is at the arrowhead.** `🐐➡️🛠️` means *more
+> tool-builder than goat*, not *the goat is becoming a tool-builder*.
+> See [Reading a pair](#reading-a-pair) for the common misread.
+
 ## Install
 
 ```bash
@@ -43,12 +48,28 @@ encodes the *information*: it points at which emoji is "more."
 
 ### Reading a pair
 
+The arrow points at the **dominant** emoji. Weight is at the arrowhead.
+
 ```
-🔥⬅️❄️    more cold than hot
-🔥➡️❄️    more hot than cold
-😀⬅️😢    more sad than happy
-🐐⬅️🧑‍🔬    more goat than scientist
+🔥⬅️❄️    arrow ⬅️ points at 🔥   →   "more hot than cold"
+🔥➡️❄️    arrow ➡️ points at ❄️   →   "more cold than hot"
+😀⬅️😢    arrow ⬅️ points at 😀   →   "more happy than sad"
+🐐⬅️🧑‍🔬    arrow ⬅️ points at 🐐   →   "more goat than scientist"
+🐐➡️🛠️    arrow ➡️ points at 🛠️   →   "more tool-builder than goat"
 ```
+
+#### The common misread
+
+The arrow is a **direction-of-dominance** pointer, not a
+**direction-of-motion** pointer. Most readers default to motion at first
+because it's how we describe transitions in natural language ("the goat
+is *becoming* a tool-builder"). The dominance reading is colder and
+correct; the motion reading is warmer and wrong. If you find yourself
+reaching for the warmer reading, the arrow is doing its job — it's
+catching the affordance gap and forcing you to be precise.
+
+If unsure, use `emojikey explain` (below) to print the natural-language
+reading before you commit a key.
 
 ### A full key
 
@@ -64,15 +85,26 @@ Reads as:
 
 ## Commands
 
-### `emojikey set <agent> <key>`
+### `emojikey set <agent> <key> [--explain]`
 
 Validates and stores a key. The key is parsed strictly — malformed input
 errors out with `rc=2`. Stored keys are append-only; setting a new key
 adds a row, it doesn't replace the previous one.
 
+With `--explain`, the natural-language reading is printed to stderr
+*before* the write completes. It does not block (no `[y/n]` prompt) —
+the read is logged so the writer can sanity-check intent without
+breaking automated callers.
+
 ```bash
 $ emojikey set spacegoat "🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️"
 🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️
+
+$ emojikey set spacegoat "🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️" --explain
+ME: more 🐐 than 🧑‍🔬               # stderr
+CONTENT: more 🌐 than 🔗            # stderr
+YOU: more 🗺️ than 🧭                # stderr
+🐐⬅️🧑‍🔬 | 🌐⬅️🔗 | 🧭➡️🗺️           # stdout
 ```
 
 ### `emojikey get <agent> [--json]`
@@ -101,6 +133,21 @@ $ emojikey history spacegoat --limit 3
 $ emojikey history spacegoat --limit 2 --json
 [{"id": 8, ...}, {"id": 7, ...}]
 ```
+
+### `emojikey explain <key>`
+
+Prints the natural-language reading of a key. Does not touch storage.
+Useful for sanity-checking a key before writing it, or for reading
+someone else's key without consulting the spec.
+
+```bash
+$ emojikey explain "🐐⬅️🧑‍🔬 ⚡➡️🔋 | 🌐⬅️🔗 | 🧭➡️🗺️"
+ME: more 🐐 than 🧑‍🔬, more 🔋 than ⚡
+CONTENT: more 🌐 than 🔗
+YOU: more 🗺️ than 🧭
+```
+
+Exits `rc=2` on malformed input.
 
 ## Storage
 

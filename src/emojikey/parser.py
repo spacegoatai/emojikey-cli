@@ -43,6 +43,13 @@ class Pair:
     def dominant(self) -> str:
         return self.left if self.arrow == ARROW_LEFT else self.right
 
+    @property
+    def recessive(self) -> str:
+        return self.right if self.arrow == ARROW_LEFT else self.left
+
+    def explain(self) -> str:
+        return f"more {self.dominant} than {self.recessive}"
+
 
 @dataclass(frozen=True)
 class Key:
@@ -54,6 +61,13 @@ class Key:
         return " | ".join(
             " ".join(str(p) for p in slot)
             for slot in (self.me, self.content, self.you)
+        )
+
+    def explain(self) -> str:
+        slots = (("ME", self.me), ("CONTENT", self.content), ("YOU", self.you))
+        return "\n".join(
+            f"{name}: " + ", ".join(p.explain() for p in pairs)
+            for name, pairs in slots
         )
 
 
